@@ -81,6 +81,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          git tag -f v0.25.5
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
           
