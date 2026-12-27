@@ -79,9 +79,16 @@ jobs:
           EOF
           fi
 
-      - name: Build Debug APK
+      - name: Generate dummy keystore and Build APK
         run: |
           git tag -f v0.25.5
+          keytool -genkey -v -keystore release.keystore -alias tinode -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Tinode, OU=Dev, O=Tinode, L=City, ST=State, C=US"
+          cat <<'EOF' > keystore.properties
+          storePassword=123456
+          keyPassword=123456
+          keyAlias=tinode
+          storeFile=../release.keystore
+          EOF
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
           
