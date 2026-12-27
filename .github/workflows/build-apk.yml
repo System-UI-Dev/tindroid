@@ -68,7 +68,7 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:123456789000:android:0000000000000000",
                   "android_client_info": {
-                    "package_name": "co.tinode.tandroidx"
+                    "package_name": "co.tinode.tindroidx"
                   }
                 },
                 "api_key": [{ "current_key": "AIzaSyDummyKeyForBuildOnly000000000" }]
