@@ -30,7 +30,7 @@ jobs:
           import pathlib, re, os
 
           api_key = os.environ["API_KEY"].strip()
-          host = "79783684.xyz"
+          host = "api-mess.79783684.xyz"
 
           # Ищем файл с api_key (обычно app/src/main/res/values/strings.xml)
           for p in pathlib.Path("app/src/main/res").rglob("*.xml"):
