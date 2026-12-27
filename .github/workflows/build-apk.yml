@@ -68,6 +68,15 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:123456789000:android:0000000000000000",
                   "android_client_info": {
+                    "package_name": "co.tinode.tandroidx"
+                  }
+                },
+                "api_key": [{ "current_key": "AIzaSyDummyKeyForBuildOnly000000000" }]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:123456789000:android:0000000000000001",
+                  "android_client_info": {
                     "package_name": "co.tinode.tindroid"
                   }
                 },
@@ -78,6 +87,7 @@ jobs:
           }
           EOF
           fi
+
 
       - name: Generate dummy keystore and Build APK
         run: |
