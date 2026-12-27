@@ -1,0 +1,91 @@
+name: Build Custom Tindroid APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Inject API Key and Host
+        env:
+          API_KEY: ${{ secrets.TINODE_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, os
+
+          api_key = os.environ["API_KEY"].strip()
+          host = "79783684.xyz"
+
+          # Ищем файл с api_key (обычно app/src/main/res/values/strings.xml)
+          for p in pathlib.Path("app/src/main/res").rglob("*.xml"):
+              txt = p.read_text(encoding="utf-8")
+              new_txt = txt
+              if 'name="api_key"' in new_txt:
+                  new_txt = re.sub(
+                      r'(<string name="api_key"[^>]*>)[^<]+(</string>)',
+                      rf'\g<1>{api_key}\g<2>',
+                      new_txt
+                  )
+              if 'name="default_host_name"' in new_txt:
+                  new_txt = re.sub(
+                      r'(<string name="default_host_name"[^>]*>)[^<]+(</string>)',
+                      rf'\g<1>{host}\g<2>',
+                      new_txt
+                  )
+              if new_txt != txt:
+                  p.write_text(new_txt, encoding="utf-8")
+                  print(f"Patched {p}")
+          PY
+
+      - name: Create dummy google-services.json if missing
+        run: |
+          if [ ! -f app/google-services.json ]; then
+            cat <<'EOF' > app/google-services.json
+          {
+            "project_info": {
+              "project_number": "123456789000",
+              "project_id": "tinode-dummy",
+              "storage_bucket": "https://appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:123456789000:android:0000000000000000",
+                  "android_client_info": {
+                    "package_name": "co.tinode.tindroid"
+                  }
+                },
+                "api_key": [{ "current_key": "AIzaSyDummyKeyForBuildOnly000000000" }]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+          fi
+
+      - name: Build Debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tindroid-custom-apk
+          path: app/build/outputs/apk/debug/*.apk
