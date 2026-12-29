@@ -131,7 +131,7 @@ jobs:
           storeFile=../release.keystore
           EOF
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
           
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v5
