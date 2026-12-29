@@ -84,40 +84,16 @@ jobs:
           print(f"Total source files patched: {patched_count}")
           PY
 
-      - name: Create dummy google-services.json if missing
+      - name: Decode google-services.json
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
         run: |
-          if [ ! -f app/google-services.json ]; then
-            cat <<'EOF' > app/google-services.json
-          {
-            "project_info": {
-              "project_number": "123456789000",
-              "project_id": "tinode-dummy",
-              "storage_bucket": "https://appspot.com"
-            },
-            "client": [
-              {
-                "client_info": {
-                  "mobilesdk_app_id": "1:123456789000:android:0000000000000000",
-                  "android_client_info": {
-                    "package_name": "co.tinode.tindroidx"
-                  }
-                },
-                "api_key": [{ "current_key": "AIzaSyDummyKeyForBuildOnly000000000" }]
-              },
-              {
-                "client_info": {
-                  "mobilesdk_app_id": "1:123456789000:android:0000000000000001",
-                  "android_client_info": {
-                    "package_name": "co.tinode.tindroid"
-                  }
-                },
-                "api_key": [{ "current_key": "AIzaSyDummyKeyForBuildOnly000000000" }]
-              }
-            ],
-            "configuration_version": "1"
-          }
-          EOF
+          if [ -z "$GS_B64" ]; then
+            echo "ERROR: GOOGLE_SERVICES_JSON_B64 secret is missing!"
+            exit 1
           fi
+          echo "$GS_B64" | base64 -d > app/google-services.json
+          echo "Decoded real google-services.json successfully"
 
 
       - name: Generate dummy keystore and Build APK
