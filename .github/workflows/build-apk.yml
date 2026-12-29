@@ -32,10 +32,31 @@ jobs:
           api_key = os.environ["API_KEY"].strip()
           host = "api-mess.79783684.xyz"
 
-          # Ищем файл с api_key (обычно app/src/main/res/values/strings.xml)
-          for p in pathlib.Path("app/src/main/res").rglob("*.xml"):
+          if not api_key:
+              raise RuntimeError("TINODE_API_KEY secret is empty!")
+
+          # 1. Патчим app/build.gradle (заменяем sandbox.tinode.co и api.tinode.co)
+          gradle_file = pathlib.Path("app/build.gradle")
+          g_txt = gradle_file.read_text(encoding="utf-8")
+          g_new = g_txt.replace("sandbox.tinode.co", host).replace("api.tinode.co", host)
+          if g_new != g_txt:
+              gradle_file.write_text(g_new, encoding="utf-8")
+              print("Patched app/build.gradle")
+
+          # 2. Ищем и заменяем api_key и default_host_name во всех xml и java файлах
+          # Стандартный публичный ключ Tinode sandbox/api, если он зашит в коде:
+          default_keys = [
+              "AQEAAAABAAD_rAp4DJh05a1HAwFT3A6K",
+              "AQAAAAABAAD_rAp4DJh05a1HAwFT3A6K"
+          ]
+
+          patched_count = 0
+          for p in pathlib.Path("app/src").rglob("*"):
+              if p.suffix not in {".xml", ".java", ".kt"}:
+                  continue
               txt = p.read_text(encoding="utf-8")
               new_txt = txt
+
               if 'name="api_key"' in new_txt:
                   new_txt = re.sub(
                       r'(<string name="api_key"[^>]*>)[^<]+(</string>)',
@@ -48,9 +69,19 @@ jobs:
                       rf'\g<1>{host}\g<2>',
                       new_txt
                   )
+
+              for dk in default_keys:
+                  if dk in new_txt:
+                      new_txt = new_txt.replace(dk, api_key)
+
+              new_txt = new_txt.replace("sandbox.tinode.co", host)
+
               if new_txt != txt:
                   p.write_text(new_txt, encoding="utf-8")
                   print(f"Patched {p}")
+                  patched_count += 1
+
+          print(f"Total source files patched: {patched_count}")
           PY
 
       - name: Create dummy google-services.json if missing
