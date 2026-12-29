@@ -137,5 +137,5 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: tindroid-custom-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk
 
